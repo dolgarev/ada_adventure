@@ -11,13 +11,29 @@ A simple text-based adventure game written in Ada. The game map is loaded dynami
 
 ## How to Build
 
-The project uses the GNAT toolchain. To build the game, run the following command from the project root:
+### Local Build (Requires GNAT Toolchain)
+To build the game locally, run the following command from the project root:
 
 ```bash
 gprbuild -P ada_adventure.gpr
 ```
 
 The resulting executable will be located in the `dest/` directory.
+
+### Docker Build (Recommended)
+If you do not have GNAT installed locally, use Docker to ensure a clean and consistent build environment. The project directory is mounted into a container with the GNAT toolchain, and the build output is written to `dest/` on your host.
+
+```bash
+make build
+```
+
+To play the game inside the container:
+
+```bash
+make run
+```
+
+Other available targets: `make image` (build the toolchain image) and `make clean` (remove `dest/`).
 
 ## How to Play
 

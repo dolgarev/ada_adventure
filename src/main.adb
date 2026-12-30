@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Ada.Strings;
 with Ada.Strings.Unbounded;
 with Ada.Strings.Unbounded.Text_IO;
 with Game_Types; use Game_Types;
@@ -45,36 +46,46 @@ begin
         begin
             Put_Line (To_String (Current_Data.Description));
             Put ("> ");
-            Input := Get_Line;
+            begin
+                Input :=
+                   Trim (To_Unbounded_String (Get_Line), Ada.Strings.Both);
+            exception
+                when End_Error =>
+                    New_Line;
+                    Put_Line ("Goodbye!");
+                    Finished := True;
+            end;
 
-            if Input = "quit" then
-                Finished := True;
-                Put_Line ("Goodbye!");
-            else
-                -- Check exits
-                for I in
-                   Current_Data.Exits.First_Index
-                   .. Current_Data.Exits.Last_Index
-                loop
-                    declare
-                        Current_Exit : constant Exit_Type :=
-                           Current_Data.Exits.Element (I);
-                    begin
-                        if Input = Current_Exit.Command then
-                            Player_At := Current_Exit.Destination;
-                            Put_Line
-                               ("You go "
-                                & To_String (Current_Exit.Command)
-                                & ".");
-                            Command_Found := True;
-                            exit;
-                        end if;
-                    end;
-                end loop;
+            if not Finished then
+                if Input = "quit" then
+                    Finished := True;
+                    Put_Line ("Goodbye!");
+                else
+                    -- Check exits
+                    for I in
+                       Current_Data.Exits.First_Index
+                       .. Current_Data.Exits.Last_Index
+                    loop
+                        declare
+                            Current_Exit : constant Exit_Type :=
+                               Current_Data.Exits.Element (I);
+                        begin
+                            if Input = Current_Exit.Command then
+                                Player_At := Current_Exit.Destination;
+                                Put_Line
+                                   ("You go "
+                                    & To_String (Current_Exit.Command)
+                                    & ".");
+                                Command_Found := True;
+                                exit;
+                            end if;
+                        end;
+                    end loop;
 
-                if not Command_Found then
-                    Put_Line
-                       ("I don't understand that command, or you cannot go that way.");
+                    if not Command_Found then
+                        Put_Line
+                           ("I don't understand that command, or you cannot go that way.");
+                    end if;
                 end if;
             end if;
         end;

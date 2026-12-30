@@ -1,0 +1,5 @@
+.git
+dest
+obj
+*.o
+*.ali
